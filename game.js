@@ -5,22 +5,70 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x83c7ee);
 scene.fog=new THREE.Fog(0x83c7ee,MOBILE_FOG_START(),MOBILE_FOG_END());
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,220);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.5:1.8));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 $('#game').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdaf3ff,0x65764c,2));
 const sun=new THREE.DirectionalLight(0xfff1d0,2.1);sun.position.set(-35,65,25);scene.add(sun);
 
-const MAT={
- grass:new THREE.MeshLambertMaterial({color:0x65b84b}),dirt:new THREE.MeshLambertMaterial({color:0x93613d}),stone:new THREE.MeshLambertMaterial({color:0x89939a}),wood:new THREE.MeshLambertMaterial({color:0xa66a35}),leaves:new THREE.MeshLambertMaterial({color:0x238a55}),sand:new THREE.MeshLambertMaterial({color:0xe4ce85}),water:new THREE.MeshLambertMaterial({color:0x3cafe0,transparent:true,opacity:.72}),snow:new THREE.MeshLambertMaterial({color:0xf1f7ff}),ice:new THREE.MeshLambertMaterial({color:0x9de5f5,transparent:true,opacity:.82}),gravel:new THREE.MeshLambertMaterial({color:0x777b7d}),clay:new THREE.MeshLambertMaterial({color:0xb66f62}),sandstone:new THREE.MeshLambertMaterial({color:0xd8b879}),red_sand:new THREE.MeshLambertMaterial({color:0xc66b42}),moss:new THREE.MeshLambertMaterial({color:0x456d3d}),darkstone:new THREE.MeshLambertMaterial({color:0x41434e}),obsidian:new THREE.MeshLambertMaterial({color:0x29243f}),crystal:new THREE.MeshLambertMaterial({color:0x9a78e8,emissive:0x28144a}),cactus:new THREE.MeshLambertMaterial({color:0x3e9654}),flower:new THREE.MeshLambertMaterial({color:0xe95a91}),mushroom:new THREE.MeshLambertMaterial({color:0xd75b43})
+// Texturas procedurales reales: cada material usa un mapa de 128 × 128 píxeles.
+const PALETTES={
+ grass:['#477c32','#5d9d3b','#79b84b','#315d2a'],dirt:['#68432d','#815333','#a16c43','#543522'],
+ stone:['#62696d','#7d8589','#969da0','#4e5559'],wood:['#684124','#8b572f','#ae7544','#4e301e'],
+ leaves:['#174e32','#267244','#398b4d','#65a95a'],sand:['#b69b5e','#d0b779','#e7d49a','#9d824d'],
+ water:['#176f9b','#248db5','#55b4ce','#0e527a'],snow:['#cbd9e3','#e5edf2','#ffffff','#aabdc9'],
+ ice:['#70b8ce','#9bd7e4','#d0f2f5','#4d91ac'],gravel:['#55595a','#777b7c','#969797','#3e4243'],
+ clay:['#874f48','#a96358','#c47a6b','#713e3a'],sandstone:['#a88756','#c6a66d','#dec58d','#896c45'],
+ red_sand:['#91482f','#b75c3a','#d17a4e','#783923'],moss:['#304d2d','#456b39','#62834a','#243d27'],
+ darkstone:['#292b35','#414451','#555967','#1c1e26'],obsidian:['#171523','#29243f','#40365d','#0d0c16'],
+ crystal:['#6547a0','#9470d1','#c5a8f0','#39245f'],cactus:['#286b3d','#3d9654','#70b96b','#1c4e31'],
+ flower:['#bd3c70','#e95a91','#ff9cba','#79264e'],mushroom:['#9c392c','#d75b43','#ef9470','#70271f']
 };
+let textureSeed=1947;
+function randomPixel(){textureSeed=(textureSeed*1664525+1013904223)>>>0;return textureSeed/4294967296}
+function makeBlockTexture(type){
+ const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;
+ const ctx=canvas.getContext('2d',{alpha:false}),palette=PALETTES[type]||PALETTES.stone;
+ ctx.fillStyle=palette[1];ctx.fillRect(0,0,128,128);
+ // Variación fina y agrupada para que el material no parezca un color plano.
+ for(let i=0;i<2600;i++){
+  const x=Math.floor(randomPixel()*128),y=Math.floor(randomPixel()*128);
+  const size=type==='leaves'||type==='gravel'?2+Math.floor(randomPixel()*4):1+Math.floor(randomPixel()*3);
+  ctx.globalAlpha=.22+randomPixel()*.48;ctx.fillStyle=palette[Math.floor(randomPixel()*palette.length)];
+  ctx.fillRect(x,y,size,size);
+ }
+ ctx.globalAlpha=1;
+ if(type==='wood'){
+  for(let x=8;x<128;x+=17){ctx.strokeStyle=palette[x%2?0:2];ctx.globalAlpha=.45;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-5,38,x+5,85,x,128);ctx.stroke()}
+ }else if(type==='stone'||type==='darkstone'||type==='obsidian'){
+  ctx.globalAlpha=.35;ctx.strokeStyle=palette[0];ctx.lineWidth=1;
+  for(let i=0;i<16;i++){const x=randomPixel()*128,y=randomPixel()*128;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+randomPixel()*18-9,y+randomPixel()*18-9);ctx.stroke()}
+ }else if(type==='leaves'||type==='moss'||type==='grass'){
+  for(let i=0;i<90;i++){ctx.globalAlpha=.45;ctx.fillStyle=palette[Math.floor(randomPixel()*palette.length)];ctx.beginPath();ctx.arc(randomPixel()*128,randomPixel()*128,1+randomPixel()*3,0,Math.PI*2);ctx.fill()}
+ }else if(type==='sand'||type==='red_sand'||type==='sandstone'){
+  ctx.globalAlpha=.25;ctx.fillStyle=palette[0];for(let y=8;y<128;y+=19){ctx.fillRect(0,y,128,1)}
+ }
+ ctx.globalAlpha=1;
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;
+ tex.generateMipmaps=true;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ return tex;
+}
+const MAT={};
+for(const type of Object.keys(PALETTES)){
+ const transparent=type==='water'||type==='ice';
+ MAT[type]=new THREE.MeshStandardMaterial({
+  map:makeBlockTexture(type),color:0xffffff,roughness:type==='ice'||type==='water'?.28:.92,
+  metalness:type==='obsidian'?.18:0,transparent,opacity:type==='water'?.78:type==='ice'?.88:1
+ });
+}
 const SIZE=16;
 const MOBILE=matchMedia('(pointer:coarse)').matches;
 const RENDER_DISTANCE=MOBILE?1:2;
-function MOBILE_FOG_START(){return matchMedia('(pointer:coarse)').matches?18:34}
-function MOBILE_FOG_END(){return matchMedia('(pointer:coarse)').matches?54:100}
+function MOBILE_FOG_START(){return matchMedia('(pointer:coarse)').matches?27:42}
+function MOBILE_FOG_END(){return matchMedia('(pointer:coarse)').matches?72:125}
 const cube=new THREE.BoxGeometry(1,1,1);
 const chunks=new Map();
 const edits=new Map();
