@@ -60,8 +60,8 @@ const MAT={};
 for(const type of Object.keys(PALETTES)){
  const transparent=type==='water'||type==='ice';
  MAT[type]=new THREE.MeshStandardMaterial({
-  map:makeBlockTexture(type),color:0xffffff,roughness:type==='ice'||type==='water'?.28:.92,
-  metalness:type==='obsidian'?.18:0,transparent,opacity:type==='water'?.78:type==='ice'?.88:1
+  map:makeBlockTexture(type),color:0xffffff,roughness:(type==='ice'||type==='water')?0.28:0.92,
+  metalness:type==='obsidian'?0.18:0,transparent,opacity:type==='water'?.78:type==='ice'?.88:1
  });
 }
 const SIZE=16;
