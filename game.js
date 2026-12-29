@@ -3,7 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $=s=>document.querySelector(s);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x83c7ee);
-scene.fog=new THREE.Fog(0x83c7ee,38,125);
+scene.fog=new THREE.Fog(0x83c7ee,MOBILE_FOG_START(),MOBILE_FOG_END());
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,220);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
@@ -24,7 +24,9 @@ const MAT={
 };
 const SIZE=16;
 const MOBILE=matchMedia('(pointer:coarse)').matches;
-const RENDER_DISTANCE=MOBILE?2:3;
+const RENDER_DISTANCE=MOBILE?1:2;
+function MOBILE_FOG_START(){return matchMedia('(pointer:coarse)').matches?18:34}
+function MOBILE_FOG_END(){return matchMedia('(pointer:coarse)').matches?54:100}
 const cube=new THREE.BoxGeometry(1,1,1);
 const chunks=new Map();
 const edits=new Map();
@@ -91,7 +93,7 @@ function toast(message){const el=$('#toast');el.textContent=message;el.classList
 function select(type){if(!MAT[type])return;selected=type;document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('selected',s.dataset.block===type))}
 function save(){try{localStorage.setItem('gh-voxel-world-v2',JSON.stringify({edits:[...edits],mode,player:[camera.position.x,camera.position.y,camera.position.z],yaw,pitch}));toast('Mundo guardado en este dispositivo')}catch(e){toast('Almacenamiento lleno: no se pudo guardar')}}
 function load(){try{const d=JSON.parse(localStorage.getItem('gh-voxel-world-v2'));if(!d)return;if(Array.isArray(d.edits)){edits.clear();for(const [k,v] of d.edits)edits.set(k,v)}if(Array.isArray(d.player)&&d.player.length===3)camera.position.fromArray(d.player);mode=d.mode==='survival'?'survival':'creative';yaw=Number(d.yaw)||0;pitch=Number(d.pitch)||0;camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);$('#modeBtn').textContent=mode==='creative'?'CREATIVO':'SUPERVIVENCIA';syncChunks(true)}catch(e){console.warn('No se pudo cargar el mundo guardado',e);toast('La partida guardada no se pudo leer')}}
-function start(){if(started)return;started=true;$('#welcome').classList.add('hidden');camera.position.set(0,heightAt(0,0)+2.1,5);load();syncChunks(true);toast('¡Bienvenido! Explora sin límites') }
+function start(){if(started)return;started=true;$('#welcome').classList.add('hidden');camera.position.set(0,heightAt(0,5)+1.72,5);load();syncChunks(true);toast('¡Bienvenido! Explora sin límites') }
 $('#playBtn').addEventListener('click',start);
 $('#modeBtn').addEventListener('click',()=>{mode=mode==='creative'?'survival':'creative';$('#modeBtn').textContent=mode==='creative'?'CREATIVO':'SUPERVIVENCIA';toast(mode==='creative'?'Modo creativo':'Modo supervivencia · reglas en desarrollo')});
 $('#saveBtn').addEventListener('click',save);
@@ -119,6 +121,6 @@ function update(dt){
 }
 let syncClock=0,last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.045);last=now;update(dt);renderer.render(scene,camera)}
-camera.position.set(0,heightAt(0,0)+2,5);syncChunks(true);requestAnimationFrame(frame);
+camera.position.set(0,heightAt(0,5)+1.72,5);syncChunks(true);requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 $('#status').textContent='MUNDO PROCEDURAL · REGIONES DINÁMICAS';
