@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#78bde8">
+  <title>GAME HUB — VOXEL WORLD</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="game"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">GH</span><span>VOXEL WORLD<small>GAME HUB · ALPHA 0.1</small></span></div>
+    <div class="top-actions"><button id="modeBtn" class="glass">CREATIVO</button><button id="saveBtn" class="glass">GUARDAR</button></div>
+  </header>
+  <div id="welcome" class="welcome">
+    <div class="welcome-card">
+      <div class="eyebrow">TU AVENTURA COMIENZA AQUÍ</div>
+      <h1>VOXEL<br><em>WORLD</em></h1>
+      <p>Un mundo de bloques creado para explorar, construir y descubrir.</p>
+      <button id="playBtn" class="play">ENTRAR AL MUNDO <span>➜</span></button>
+      <div class="welcome-foot">MODO CREATIVO · MUNDO PROCEDURAL</div>
+    </div>
+  </div>
+  <div class="crosshair"><i></i><b></b></div>
+  <div id="status" class="status">Generando mundo…</div>
+  <div class="bottom-ui">
+    <div class="actions"><button id="breakBtn" class="action-btn">⛏<small>ROMPER</small></button><button id="placeBtn" class="action-btn">▣<small>COLOCAR</small></button><button id="jumpBtn" class="action-btn">↑<small>SALTAR</small></button></div>
+    <div id="hotbar" class="hotbar">
+      <button class="slot selected" data-block="grass"><span class="cube grass"></span><small>1</small></button>
+      <button class="slot" data-block="dirt"><span class="cube dirt"></span><small>2</small></button>
+      <button class="slot" data-block="stone"><span class="cube stone"></span><small>3</small></button>
+      <button class="slot" data-block="wood"><span class="cube wood"></span><small>4</small></button>
+      <button class="slot" data-block="leaves"><span class="cube leaves"></span><small>5</small></button>
+    </div>
+  </div>
+  <div class="move-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
