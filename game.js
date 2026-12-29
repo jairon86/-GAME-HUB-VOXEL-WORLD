@@ -88,7 +88,7 @@ function syncChunks(force=false){
  const px=floorChunk(camera.position.x),pz=floorChunk(camera.position.z),wanted=new Set();
  for(let x=px-RENDER_DISTANCE;x<=px+RENDER_DISTANCE;x++)for(let z=pz-RENDER_DISTANCE;z<=pz+RENDER_DISTANCE;z++){const id=chunkKey(x,z);wanted.add(id);if(!chunks.has(id))buildChunk(x,z)}
  for(const id of [...chunks.keys()])if(!wanted.has(id))removeChunk(id);
- $('#status').textContent='MUNDO ABIERTO · '+chunks.size+' REGIONES · X '+Math.floor(camera.position.x)+' Z '+Math.floor(camera.position.z);
+ const biomeNames={desert:'DESIERTO',savanna:'SABANA',badlands:'TIERRAS ROJAS',swamp:'PANTANO',plains:'LLANURA',forest:'BOSQUE',taiga:'TAIGA',snow:'TUNDRA NEVADA',mountains:'MONTAÑAS',crystal:'CAMPOS DE CRISTAL'};$('#status').textContent='BIOMA: '+biomeNames[biomeAt(Math.floor(camera.position.x),Math.floor(camera.position.z))]+' · '+chunks.size+' REGIONES · X '+Math.floor(camera.position.x)+' Z '+Math.floor(camera.position.z);
 }
 function rebuildChunkAt(x,z){const cx=floorChunk(x),cz=floorChunk(z),id=chunkKey(cx,cz);if(chunks.has(id)){removeChunk(id);buildChunk(cx,cz)}}
 function aim(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const all=[];for(const c of chunks.values())all.push(...c.meshes);const hit=ray.intersectObjects(all,false)[0];if(!hit||hit.distance>7||hit.instanceId===undefined)return null;const b=hit.object.userData.blocks[hit.instanceId];return {b,normal:hit.face.normal.clone().round()}}
