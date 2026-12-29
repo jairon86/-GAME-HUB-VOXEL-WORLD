@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const $=s=>document.querySelector(s);
+const MOBILE=matchMedia('(pointer:coarse)').matches;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x83c7ee);
 scene.fog=new THREE.Fog(0x83c7ee,MOBILE_FOG_START(),MOBILE_FOG_END());
@@ -70,7 +71,6 @@ for(const type of Object.keys(PALETTES)){
  });
 }
 const SIZE=16;
-const MOBILE=matchMedia('(pointer:coarse)').matches;
 const RENDER_DISTANCE=MOBILE?1:2;
 function MOBILE_FOG_START(){return matchMedia('(pointer:coarse)').matches?27:42}
 function MOBILE_FOG_END(){return matchMedia('(pointer:coarse)').matches?72:125}
