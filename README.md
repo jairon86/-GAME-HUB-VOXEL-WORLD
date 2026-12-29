@@ -1,30 +1,31 @@
 # GAME HUB: VOXEL WORLD
 
-A small, colorful, browser-based voxel sandbox made for touch screens and desktop.
+A colorful procedural voxel sandbox designed for mobile browsers and desktop.
 
-## Alpha 0.1
-- Procedurally generated block terrain with trees, hills and water.
-- First-person camera with keyboard and touch movement/look controls.
-- Break and place blocks.
-- Creative/survival mode selector (the survival rules are not implemented yet).
-- Save and restore the edited world in the current browser using local storage.
-- Responsive HUD and a lightweight Three.js renderer.
+## Current alpha
+- Procedural terrain generated from a world-coordinate height function.
+- Chunk streaming: nearby 16×16 regions load around the player and distant regions are removed from the scene.
+- Deterministic terrain, hills, mountain ridges, biome color variations, trees, water.
+- First-person movement, jumping, touch movement pad and drag-to-look.
+- Block breaking and placement.
+- Creative / survival selector (survival mechanics are not implemented yet).
+- Save only player edits and position in browser local storage; the procedural base world is regenerated.
 
-## Play
-After GitHub Pages is enabled with **GitHub Actions** as the build and deployment source, open:
-
-https://jairon86.github.io/-GAME-HUB-VOXEL-WORLD/
+## World size
+The terrain is not a 35×35 bounded map anymore. It is generated from world coordinates and streamed in chunks as the player travels. The playable world is effectively open-ended within JavaScript number precision and browser/device resource limits. Only a limited neighborhood of chunks is kept in memory.
 
 ## Controls
-- Desktop: WASD to move, mouse/touch drag to look, Space to jump, 1–5 to select a block.
-- Touch: use the directional pad, drag the world to look, and tap Break / Place.
-- Use Save to store the current world on that device/browser.
+- Desktop: WASD, mouse drag, Space to jump, Shift to move faster, keys 1–5 to select blocks.
+- Touch: directional pad, drag on the world to look, and Break / Place / Jump buttons.
+- Save stores player position and edits in this browser on this device.
 
-## Known alpha limitations
-- The survival button is currently a mode label only; crafting, health, hunger and resource limits are future work.
-- The world is a compact prototype, not an infinite Minecraft-sized world.
-- Saved worlds stay in the same browser and device.
-- Three.js is loaded from jsDelivr, so the first launch needs an internet connection.
+## Known limitations
+- This is an early prototype, not a finished Minecraft replacement.
+- Survival mode currently changes the mode label only; crafting, inventory, health, hunger and resource collection remain future work.
+- Chunk terrain is regenerated procedurally; saved data contains only player edits and position.
+- Three.js is loaded from jsDelivr and needs internet access.
+- Large render distances can be demanding; mobile uses a smaller chunk radius.
+- GitHub Pages deployment requires Pages to be available for this repository and account. The workflow attempts to enable it automatically; repository plan and permissions may restrict this.
 
-## Development
-The game is plain HTML, CSS and JavaScript using Three.js. No local build step is required.
+## Deploy
+GitHub Actions validates the source and attempts to enable and deploy GitHub Pages on pushes to main.
