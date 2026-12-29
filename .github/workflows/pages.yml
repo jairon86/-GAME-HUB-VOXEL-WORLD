@@ -1,4 +1,4 @@
-name: Deploy Voxel World
+name: Deploy NOVA AI
 on:
   push:
     branches: [main]
@@ -18,19 +18,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate JavaScript module syntax
-        run: node --check --input-type=module < game.js
-      - name: Validate required game files
+      - name: Validate JavaScript
+        run: node --check app.js
+      - name: Validate application files
         run: |
           test -s index.html
           test -s style.css
-          test -s game.js
-          grep -q 'game.js' index.html
-          grep -q 'style.css' index.html
-          grep -q 'CATÁLOGO DE BLOQUES' index.html
-          grep -q 'function biomeAt' game.js
-          grep -q 'new THREE.CanvasTexture(canvas)' game.js
-          grep -q 'new THREE.MeshStandardMaterial' game.js
+          test -s app.js
+          grep -q 'NOVA AI' index.html
+          grep -q 'api.x.ai/v1/chat/completions' app.js
+          grep -q 'stream:true' app.js
+          grep -q 'chatHistory' index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
