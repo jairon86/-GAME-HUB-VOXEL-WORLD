@@ -26,7 +26,7 @@ jobs:
           test -s style.css
           test -s app.js
           grep -q 'NOVA AI' index.html
-          grep -q 'api.x.ai/v1/chat/completions' app.js
+          grep -q 'api.groq.com/openai/v1/chat/completions' app.js
           grep -q 'stream:true' app.js
           grep -q 'chatHistory' index.html
       - name: Configure GitHub Pages
