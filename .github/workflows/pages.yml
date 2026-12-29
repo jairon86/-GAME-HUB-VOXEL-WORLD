@@ -29,7 +29,8 @@ jobs:
           grep -q 'style.css' index.html
           grep -q 'CATÁLOGO DE BLOQUES' index.html
           grep -q 'function biomeAt' game.js
-          grep -q 'crystal:new THREE.MeshLambertMaterial' game.js
+          grep -q 'new THREE.CanvasTexture(canvas)' game.js
+          grep -q 'new THREE.MeshStandardMaterial' game.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
