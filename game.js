@@ -6,12 +6,17 @@ scene.background=new THREE.Color(0x83c7ee);
 scene.fog=new THREE.Fog(0x83c7ee,MOBILE_FOG_START(),MOBILE_FOG_END());
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,220);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.5:1.8));
+renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.2:1.6));
+renderer.shadowMap.enabled=!MOBILE;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 $('#game').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdaf3ff,0x65764c,2));
 const sun=new THREE.DirectionalLight(0xfff1d0,2.1);sun.position.set(-35,65,25);scene.add(sun);
+if(!MOBILE){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=130;sun.shadow.bias=-0.00025;}
 
 // Texturas procedurales reales: cada material usa un mapa de 128 × 128 píxeles.
 const PALETTES={
@@ -53,7 +58,7 @@ function makeBlockTexture(type){
  ctx.globalAlpha=1;
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;
- tex.generateMipmaps=true;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ tex.generateMipmaps=true;tex.anisotropy=Math.min(MOBILE?2:4,renderer.capabilities.getMaxAnisotropy());
  return tex;
 }
 const MAT={};
@@ -61,7 +66,7 @@ for(const type of Object.keys(PALETTES)){
  const transparent=type==='water'||type==='ice';
  MAT[type]=new THREE.MeshStandardMaterial({
   map:makeBlockTexture(type),color:0xffffff,roughness:(type==='ice'||type==='water')?0.28:0.92,
-  metalness:type==='obsidian'?0.18:0,transparent,opacity:type==='water'?.78:type==='ice'?.88:1
+  metalness:type==='obsidian'?0.18:0, bumpMap:makeBlockTexture(type), bumpScale:type==='water'?0.012:0.055, transparent,opacity:type==='water'?.78:type==='ice'?.88:1
  });
 }
 const SIZE=16;
@@ -127,7 +132,7 @@ function buildChunk(cx,cz){
   const dummy=new THREE.Object3D();
   list.forEach((b,i)=>{dummy.position.set(b.x,b.y,b.z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});
   mesh.instanceMatrix.needsUpdate=true;mesh.userData.blocks=list;mesh.userData.chunk=id;
-  scene.add(mesh);meshes.push(mesh);
+  mesh.castShadow=!MOBILE;mesh.receiveShadow=!MOBILE;scene.add(mesh);meshes.push(mesh);
  }
  chunks.set(id,{cx,cz,meshes});
 }
