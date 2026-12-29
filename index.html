@@ -32,7 +32,13 @@
       <button class="slot" data-block="stone"><span class="cube stone"></span><small>3</small></button>
       <button class="slot" data-block="wood"><span class="cube wood"></span><small>4</small></button>
       <button class="slot" data-block="leaves"><span class="cube leaves"></span><small>5</small></button>
+      <button class="slot" data-block="sand"><span class="cube sand"></span><small>6</small></button>
+      <button class="slot" data-block="snow"><span class="cube snow"></span><small>7</small></button>
+      <button class="slot" data-block="ice"><span class="cube ice"></span><small>8</small></button>
+      <button class="slot" data-block="obsidian"><span class="cube obsidian"></span><small>9</small></button>
+      <button id="inventoryBtn" class="inventory-open" aria-label="Todos los bloques">▦</button>
     </div>
+    <section id="inventory" class="inventory hidden"><header><strong>CATÁLOGO DE BLOQUES</strong><button id="inventoryClose">✕</button></header><p>Elige un bloque para construir.</p><div id="inventoryGrid" class="inventory-grid"></div></section>
   </div>
   <div class="move-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
   <div id="toast" class="toast"></div>
