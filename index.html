@@ -1,47 +1,32 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#78bde8">
-  <title>GAME HUB — VOXEL WORLD</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="description" content="NOVA — asistente de inteligencia artificial con Grok">
+<title>NOVA AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div id="game"></div>
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark">GH</span><span>VOXEL WORLD<small>GAME HUB · ALPHA 0.1</small></span></div>
-    <div class="top-actions"><button id="modeBtn" class="glass">CREATIVO</button><button id="saveBtn" class="glass">GUARDAR</button></div>
-  </header>
-  <div id="welcome" class="welcome">
-    <div class="welcome-card">
-      <div class="eyebrow">TU AVENTURA COMIENZA AQUÍ</div>
-      <h1>VOXEL<br><em>WORLD</em></h1>
-      <p>Un mundo de bloques creado para explorar, construir y descubrir.</p>
-      <button id="playBtn" class="play">ENTRAR AL MUNDO <span>➜</span></button>
-      <div class="welcome-foot">MODO CREATIVO · MUNDO PROCEDURAL</div>
-    </div>
-  </div>
-  <div class="crosshair"><i></i><b></b></div>
-  <div id="status" class="status">Generando mundo…</div>
-  <div class="bottom-ui">
-    <div class="actions"><button id="breakBtn" class="action-btn">⛏<small>ROMPER</small></button><button id="placeBtn" class="action-btn">▣<small>COLOCAR</small></button><button id="jumpBtn" class="action-btn">↑<small>SALTAR</small></button></div>
-    <div id="hotbar" class="hotbar">
-      <button class="slot selected" data-block="grass"><span class="cube grass"></span><small>1</small></button>
-      <button class="slot" data-block="dirt"><span class="cube dirt"></span><small>2</small></button>
-      <button class="slot" data-block="stone"><span class="cube stone"></span><small>3</small></button>
-      <button class="slot" data-block="wood"><span class="cube wood"></span><small>4</small></button>
-      <button class="slot" data-block="leaves"><span class="cube leaves"></span><small>5</small></button>
-      <button class="slot" data-block="sand"><span class="cube sand"></span><small>6</small></button>
-      <button class="slot" data-block="snow"><span class="cube snow"></span><small>7</small></button>
-      <button class="slot" data-block="ice"><span class="cube ice"></span><small>8</small></button>
-      <button class="slot" data-block="obsidian"><span class="cube obsidian"></span><small>9</small></button>
-      <button id="inventoryBtn" class="inventory-open" aria-label="Todos los bloques">▦</button>
-    </div>
-    <section id="inventory" class="inventory hidden"><header><strong>CATÁLOGO DE BLOQUES</strong><button id="inventoryClose">✕</button></header><p>Elige un bloque para construir.</p><div id="inventoryGrid" class="inventory-grid"></div></section>
-  </div>
-  <div class="move-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
-  <div id="toast" class="toast"></div>
-  <script type="module" src="./game.js"></script>
-</body>
-</html>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <div class="side-head"><a class="brand" href="#" aria-label="NOVA inicio"><span class="brand-symbol">N</span><span>NOVA<small>INTELLIGENCE</small></span></a><button class="icon-btn mobile-close" id="closeSidebar" aria-label="Cerrar menú">×</button></div>
+  <button class="new-chat" id="newChat"><span>＋</span> Nuevo chat <kbd>⌘ K</kbd></button>
+  <div class="side-section"><div class="side-label">ESPACIO DE TRABAJO</div><button class="side-link active"><span>◫</span> Conversaciones</button><button class="side-link" id="searchOpen"><span>⌕</span> Buscar chats</button></div>
+  <div class="history-area"><div class="side-label">RECIENTES</div><div id="chatHistory" class="chat-history"></div></div>
+  <div class="side-bottom"><div class="connection-card"><span class="status-dot" id="connectionDot"></span><div><strong id="connectionLabel">Grok sin conectar</strong><small id="connectionHint">Configura tu API para empezar</small></div><button id="settingsOpen" class="tiny-settings" aria-label="Configuración">⚙</button></div><div class="profile"><div class="avatar">N</div><div><strong>Mi espacio</strong><small>Plan personal</small></div><button class="more-btn" id="settingsOpen2">•••</button></div></div>
+</aside>
+<div class="sidebar-scrim" id="scrim"></div>
+<main class="main-panel">
+<header class="topbar"><div class="top-left"><button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button><div class="mobile-brand">NOVA <span>AI</span></div><div class="model-wrap"><button class="model-button" id="modelButton"><span class="model-orb"></span><span id="modelName">Grok · Auto</span><span class="chevron">⌄</span></button><div class="model-menu hidden" id="modelMenu"><button data-model="grok-4.1-fast">Grok 4.1 Fast <small>Rápido</small></button><button data-model="grok-4">Grok 4 <small>Avanzado</small></button><button data-model="grok-3-mini">Grok 3 Mini <small>Ligero</small></button><div class="model-note">Puedes escribir otro modelo en ajustes.</div></div></div></div><div class="top-right"><span class="secure-label"><i></i> SESIÓN PRIVADA</span><button class="icon-btn" id="topSettings" aria-label="Configuración">⚙</button></div></header>
+<section class="conversation" id="conversation"><div class="welcome" id="welcome"><div class="welcome-mark"><div class="welcome-core">N</div><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span></div><div class="welcome-kicker">TU ESPACIO DE INTELIGENCIA</div><h1>¿Qué vamos a<br><em>crear hoy?</em></h1><p>Pregunta, investiga, programa o convierte tus ideas en algo extraordinario.</p><div class="suggestions"><button class="suggestion" data-prompt="Ayúdame a crear una aplicación web moderna desde cero."><span class="suggestion-icon violet">⌘</span><span><b>Crear un proyecto</b><small>De la idea al código funcional</small></span><span class="suggestion-arrow">↗</span></button><button class="suggestion" data-prompt="Explícame un tema difícil de forma sencilla y con ejemplos."><span class="suggestion-icon blue">✳</span><span><b>Aprender algo nuevo</b><small>Explicaciones claras y ejemplos</small></span><span class="suggestion-arrow">↗</span></button><button class="suggestion" data-prompt="Ayúdame a resolver un problema paso a paso."><span class="suggestion-icon amber">⌁</span><span><b>Resolver un problema</b><small>Analiza y encuentra soluciones</small></span><span class="suggestion-arrow">↗</span></button><button class="suggestion" data-prompt="Dame ideas originales para un proyecto tecnológico."><span class="suggestion-icon green">✧</span><span><b>Explorar ideas</b><small>Nuevas posibilidades para construir</small></span><span class="suggestion-arrow">↗</span></button></div></div><div class="messages hidden" id="messages"></div></section>
+<footer class="composer-area"><form class="composer" id="chatForm"><textarea id="promptInput" rows="1" placeholder="Escribe lo que quieras..." aria-label="Mensaje para NOVA"></textarea><div class="composer-tools"><div class="composer-hint"><span class="spark">✧</span> Grok está listo para ayudarte</div><div class="send-tools"><span class="char-count" id="charCount"></span><button class="send-button" id="sendButton" type="submit" aria-label="Enviar mensaje"><span>↑</span></button></div></div></form><div class="disclaimer">NOVA puede cometer errores. Comprueba la información importante.</div></footer>
+</main></div>
+<div class="modal-backdrop hidden" id="settingsModal"><section class="settings-modal"><div class="modal-heading"><div><div class="modal-eyebrow">PREFERENCIAS</div><h2>Configuración</h2></div><button class="icon-btn" id="settingsClose">×</button></div><div class="settings-tabs"><button class="tab active">Conexión de IA</button></div><label class="field-label" for="apiKey">Clave API de xAI</label><div class="key-field"><input id="apiKey" type="password" placeholder="xai-••••••••••••••••" autocomplete="off"><button id="toggleKey" type="button">Mostrar</button></div><p class="field-help">Tu clave se mantiene en la memoria de esta pestaña y no se guarda en el historial de chats.</p><label class="field-label" for="apiModel">Modelo de Grok</label><input class="text-field" id="apiModel" value="grok-4.1-fast" spellcheck="false"><label class="field-label" for="systemPrompt">Instrucciones del asistente <span>OPCIONAL</span></label><textarea class="system-field" id="systemPrompt" placeholder="Define cómo quieres que responda NOVA..."></textarea><div class="api-note"><span>ⓘ</span><div><b>Conexión directa</b><p>La clave se envía desde tu navegador a la API oficial de xAI. Úsala solo en un dispositivo de confianza. Para publicar una app multiusuario se necesita un servidor que proteja la clave.</p></div></div><div class="modal-actions"><button class="secondary-btn" id="clearKey" type="button">Desconectar</button><button class="primary-btn" id="saveSettings" type="button">Guardar configuración</button></div><div class="settings-status" id="settingsStatus"></div></section></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="./app.js"></script>
+</body></html>
