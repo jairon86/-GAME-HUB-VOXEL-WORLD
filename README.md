@@ -1,29 +1,26 @@
-# GAME HUB: VOXEL WORLD
+# NOVA AI
 
-A colorful procedural voxel sandbox for mobile and desktop browsers.
+Interfaz de asistente de inteligencia artificial conectada a la API de xAI (Grok).
 
-## Biomes
-Plains, forests, desert, savanna, badlands, swamp, taiga, snowy lands, high mountains and crystal fields. Regions alter terrain height, surface materials, vegetation and landmarks.
+## Funciones
+- Interfaz oscura responsive, pensada para móvil y escritorio.
+- Chats nuevos, historial local, búsqueda y eliminación de conversaciones.
+- Streaming de respuestas desde xAI.
+- Selector de modelo Grok y modelo configurable.
+- Instrucciones de sistema personalizadas.
+- Formato de respuestas, listas y bloques de código con copia.
+- La clave API solo vive en la memoria de la pestaña; no se escribe en el repositorio ni en el historial.
 
-## Blocks
-Grass, dirt, stone, wood, leaves, sand, water, snow, ice, gravel, clay, sandstone, red sand, moss, darkstone, obsidian, crystal, cactus, flowers and mushrooms.
+## Conectar Grok
+1. Abre NOVA y pulsa Configuración.
+2. Introduce tu clave API de xAI.
+3. Elige el modelo disponible en tu cuenta (el valor inicial es editable).
+4. Guarda y empieza un chat.
 
-Open the block catalog with the grid button or press B on a keyboard. The first nine blocks are available in the quick bar.
+La aplicación usa el endpoint compatible con OpenAI de xAI: `https://api.x.ai/v1/chat/completions`.
 
-## Gameplay
-- Procedural terrain streamed in 16×16 chunks.
-- First-person movement, jumping, touch movement pad and drag-to-look.
-- Break and place blocks.
-- Creative / survival selector. Survival rules are not implemented yet.
-- Saves player position and placed/removed blocks in browser local storage.
+## Seguridad importante
+Esta versión conecta directamente desde el navegador. La clave no se guarda en localStorage ni en el repositorio, pero una aplicación web pública no puede ocultar una clave que se usa desde el cliente. Úsala solo en tu dispositivo de confianza y no compartas la clave. Para una app multiusuario o pública, mueve la llamada a un backend/función serverless y guarda la clave como secreto del servidor.
 
-## Known limitations
-- Early prototype, not a finished Minecraft replacement.
-- No crafting, mobs, health, hunger or multiplayer yet.
-- Three.js is loaded from jsDelivr and requires internet.
-- Rendering load depends on the phone or browser.
-- GitHub Pages cannot currently be enabled by this repository's GitHub Actions integration: GitHub returned "Resource not accessible by integration". This workflow validates the game; hosting needs to be enabled separately by an account with Pages administration permission.
-
-## Controls
-Desktop: WASD, drag mouse to look, Space to jump, Shift to move faster, 1–9 to select quick-bar blocks, B for catalog.
-Touch: directional pad, drag to look, Break / Place / Jump and catalog buttons.
+## Publicación
+GitHub Actions valida `app.js` y publica el sitio en GitHub Pages.
