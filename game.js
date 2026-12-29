@@ -14,13 +14,7 @@ scene.add(new THREE.HemisphereLight(0xdaf3ff,0x65764c,2));
 const sun=new THREE.DirectionalLight(0xfff1d0,2.1);sun.position.set(-35,65,25);scene.add(sun);
 
 const MAT={
- grass:new THREE.MeshLambertMaterial({color:0x65b84b}),
- dirt:new THREE.MeshLambertMaterial({color:0x93613d}),
- stone:new THREE.MeshLambertMaterial({color:0x89939a}),
- wood:new THREE.MeshLambertMaterial({color:0xa66a35}),
- leaves:new THREE.MeshLambertMaterial({color:0x238a55}),
- sand:new THREE.MeshLambertMaterial({color:0xe4ce85}),
- water:new THREE.MeshLambertMaterial({color:0x3cafe0,transparent:true,opacity:.72})
+ grass:new THREE.MeshLambertMaterial({color:0x65b84b}),dirt:new THREE.MeshLambertMaterial({color:0x93613d}),stone:new THREE.MeshLambertMaterial({color:0x89939a}),wood:new THREE.MeshLambertMaterial({color:0xa66a35}),leaves:new THREE.MeshLambertMaterial({color:0x238a55}),sand:new THREE.MeshLambertMaterial({color:0xe4ce85}),water:new THREE.MeshLambertMaterial({color:0x3cafe0,transparent:true,opacity:.72}),snow:new THREE.MeshLambertMaterial({color:0xf1f7ff}),ice:new THREE.MeshLambertMaterial({color:0x9de5f5,transparent:true,opacity:.82}),gravel:new THREE.MeshLambertMaterial({color:0x777b7d}),clay:new THREE.MeshLambertMaterial({color:0xb66f62}),sandstone:new THREE.MeshLambertMaterial({color:0xd8b879}),red_sand:new THREE.MeshLambertMaterial({color:0xc66b42}),moss:new THREE.MeshLambertMaterial({color:0x456d3d}),darkstone:new THREE.MeshLambertMaterial({color:0x41434e}),obsidian:new THREE.MeshLambertMaterial({color:0x29243f}),crystal:new THREE.MeshLambertMaterial({color:0x9a78e8,emissive:0x28144a}),cactus:new THREE.MeshLambertMaterial({color:0x3e9654}),flower:new THREE.MeshLambertMaterial({color:0xe95a91}),mushroom:new THREE.MeshLambertMaterial({color:0xd75b43})
 };
 const SIZE=16;
 const MOBILE=matchMedia('(pointer:coarse)').matches;
@@ -41,25 +35,36 @@ const floorChunk=n=>Math.floor(n/SIZE);
 function hash(x,z){const v=Math.sin(x*127.1+z*311.7+913.7)*43758.5453123;return v-Math.floor(v)}
 function smooth(a,b,t){t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)}
 function noise(x,z,scale){const gx=x/scale,gz=z/scale,ix=Math.floor(gx),iz=Math.floor(gz),fx=gx-ix,fz=gz-iz;const a=hash(ix,iz),b=hash(ix+1,iz),c=hash(ix,iz+1),d=hash(ix+1,iz+1);const u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v}
-function heightAt(x,z){
- const broad=noise(x,z,76),detail=noise(x,z,23),ridge=1-Math.abs(noise(x+800,z-300,48)*2-1);
- return Math.floor(5+broad*13+detail*4+Math.pow(ridge,3)*13);
+function biomeAt(x,z){
+ const n=noise(x+1200,z-900,150),detail=noise(x-700,z+400,57);
+ if(n<.12)return 'desert';if(n<.23)return 'savanna';if(n<.35)return 'badlands';if(n<.48)return 'swamp';if(n<.61)return 'plains';if(n<.73)return 'forest';if(n<.84)return 'taiga';if(n<.94)return 'snow';return detail>.55?'mountains':'crystal';
 }
-function biomeAt(x,z){const n=noise(x+1200,z-900,115);return n<.27?'dry':n>.76?'cold':'green'}
+function heightAt(x,z){
+ const biome=biomeAt(x,z),broad=noise(x,z,76),detail=noise(x,z,23),ridge=1-Math.abs(noise(x+800,z-300,48)*2-1);
+ const base=biome==='mountains'?17:biome==='badlands'?10:biome==='swamp'?5:biome==='desert'?7:biome==='snow'?11:8;
+ const amplitude=biome==='mountains'?30:biome==='badlands'?13:biome==='swamp'?3:biome==='plains'?7:12;
+ return Math.floor(base+broad*amplitude+detail*(biome==='mountains'?8:4)+(biome==='mountains'?Math.pow(ridge,3)*22:0));
+}
 function addBase(map,x,y,z,type){map.set(k3(x,y,z),{x,y,z,type})}
 function baseChunk(cx,cz){
  const map=new Map(),startX=cx*SIZE,startZ=cz*SIZE;
  for(let lx=0;lx<SIZE;lx++)for(let lz=0;lz<SIZE;lz++){
-  const x=startX+lx,z=startZ+lz,h=heightAt(x,z),biome=biomeAt(x,z);
-  for(let y=0;y<=h;y++)addBase(map,x,y,z,y===h?(biome==='dry'?'sand':biome==='cold'?'stone':'grass'):y>h-3?'dirt':'stone');
-  if(h<8)for(let y=h+1;y<=8;y++)addBase(map,x,y,z,'water');
-  if(hash(x,z)>.982&&h>8){
-   const trunk=4+Math.floor(hash(x+55,z-77)*2);
-   for(let y=1;y<=trunk;y++)addBase(map,x,h+y,z,'wood');
-   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=trunk-1;dy<=trunk+2;dy++){
-    if(Math.abs(dx)+Math.abs(dz)+(dy===trunk+2?1:0)<=4)addBase(map,x+dx,h+dy,z+dz,'leaves');
-   }
+  const x=startX+lx,z=startZ+lz,h=heightAt(x,z),biome=biomeAt(x,z),r=hash(x,z);
+  let top='grass';if(biome==='desert'||biome==='savanna')top='sand';if(biome==='badlands')top='red_sand';if(biome==='swamp')top='moss';if(biome==='snow'||(biome==='mountains'&&h>28))top='snow';if(biome==='crystal')top='darkstone';
+  for(let y=0;y<=h;y++){
+   let type=y===h?top:y>h-3?(biome==='desert'?'sand':biome==='badlands'?'red_sand':biome==='snow'?'stone':'dirt'):'stone';
+   if(biome==='badlands'&&y<h-2&&y%5===0)type='clay';if(biome==='mountains'&&y>h-5)type='gravel';if(biome==='crystal'&&y<h-2&&r>.72)type='darkstone';addBase(map,x,y,z,type);
   }
+  if((biome==='swamp'&&h<9)||h<6)for(let y=h+1;y<=9;y++)addBase(map,x,y,z,'water');
+  if(biome==='snow'&&h<10&&r>.94)addBase(map,x,h+1,z,'ice');
+  if(biome==='desert'&&r>.988&&h>5)for(let y=1;y<=3;y++)addBase(map,x,h+y,z,'cactus');
+  const treeChance=biome==='forest'?.955:biome==='taiga'?.968:biome==='swamp'?.982:biome==='plains'?.996:biome==='savanna'?.991:1;
+  if(r>treeChance&&h>7&&['forest','taiga','swamp','plains','savanna'].includes(biome)){
+   const trunk=biome==='savanna'?3:4+Math.floor(hash(x+55,z-77)*2);for(let y=1;y<=trunk;y++)addBase(map,x,h+y,z,'wood');
+   const leaf=biome==='swamp'?'moss':'leaves';for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=trunk-1;dy<=trunk+2;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===trunk+2?1:0)<=4)addBase(map,x+dx,h+dy,z+dz,leaf);
+  }
+  if((biome==='plains'||biome==='forest')&&r>.994)addBase(map,x,h+1,z,'flower');if(biome==='forest'&&r>.997)addBase(map,x,h+1,z,'mushroom');
+  if(biome==='crystal'&&r>.975)for(let y=1;y<=2+Math.floor(r*3);y++)addBase(map,x,h+y,z,'crystal');
  }
  for(const [key,value] of edits){const [x,y,z]=key.split(',').map(Number);if(floorChunk(x)===cx&&floorChunk(z)===cz){if(value===null)map.delete(key);else map.set(key,{x,y,z,type:value})}}
  return map;
@@ -95,12 +100,16 @@ function save(){try{localStorage.setItem('gh-voxel-world-v2',JSON.stringify({edi
 function load(){try{const d=JSON.parse(localStorage.getItem('gh-voxel-world-v2'));if(!d)return;if(Array.isArray(d.edits)){edits.clear();for(const [k,v] of d.edits)edits.set(k,v)}if(Array.isArray(d.player)&&d.player.length===3)camera.position.fromArray(d.player);mode=d.mode==='survival'?'survival':'creative';yaw=Number(d.yaw)||0;pitch=Number(d.pitch)||0;camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);$('#modeBtn').textContent=mode==='creative'?'CREATIVO':'SUPERVIVENCIA';syncChunks(true)}catch(e){console.warn('No se pudo cargar el mundo guardado',e);toast('La partida guardada no se pudo leer')}}
 function start(){if(started)return;started=true;$('#welcome').classList.add('hidden');camera.position.set(0,heightAt(0,5)+1.72,5);load();syncChunks(true);toast('¡Bienvenido! Explora sin límites') }
 $('#playBtn').addEventListener('click',start);
+$('#inventoryBtn').addEventListener('click',()=>$('#inventory').classList.toggle('hidden'));
+$('#inventoryClose').addEventListener('click',()=>$('#inventory').classList.add('hidden'));
+const allBlockTypes=Object.keys(MAT);$('#inventoryGrid').innerHTML=allBlockTypes.map((type)=>'<button class="inventory-slot" data-block="'+type+'"><span class="cube '+type+'"></span><small>'+type.replace('_',' ')+'</small></button>').join('');
+$('#inventoryGrid').querySelectorAll('[data-block]').forEach(button=>button.addEventListener('click',()=>{select(button.dataset.block);$('#inventory').classList.add('hidden')}));
 $('#modeBtn').addEventListener('click',()=>{mode=mode==='creative'?'survival':'creative';$('#modeBtn').textContent=mode==='creative'?'CREATIVO':'SUPERVIVENCIA';toast(mode==='creative'?'Modo creativo':'Modo supervivencia · reglas en desarrollo')});
 $('#saveBtn').addEventListener('click',save);
 $('#breakBtn').addEventListener('click',breakBlock);$('#placeBtn').addEventListener('click',placeBlock);$('#jumpBtn').addEventListener('click',()=>{if(onGround){velocityY=8;onGround=false}});
 document.querySelectorAll('.slot').forEach(s=>s.addEventListener('click',()=>select(s.dataset.block)));
 document.querySelectorAll('[data-move]').forEach(button=>{const name=button.dataset.move;const down=e=>{e.preventDefault();movement[name]=true};const up=()=>movement[name]=false;button.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>button.addEventListener(ev,up))});
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'&&onGround){velocityY=8;onGround=false}if(/^Digit[1-5]$/.test(e.code))select(['grass','dirt','stone','wood','leaves'][Number(e.code.slice(-1))-1])});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'&&onGround){velocityY=8;onGround=false}if(/^Digit[1-9]$/.test(e.code)){const types=Object.keys(MAT);select(types[Number(e.code.slice(-1))-1])}if(e.code==='KeyB')$('#inventory').classList.toggle('hidden')});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;for(const k in movement)movement[k]=false});
 let dragging=false,lastX=0,lastY=0;
